@@ -1,0 +1,195 @@
+{
+  "config": {
+    "seed": 2027,
+    "skus": 60,
+    "sites": 3,
+    "days": 365,
+    "training_days": 84,
+    "review_days": 7,
+    "replications": 8,
+    "holding_rate": 0.18,
+    "stockout_penalty": 3.0,
+    "setup_cost": 30.0
+  },
+  "data_quality": {
+    "raw_rows": 65703,
+    "accepted_rows": 65700,
+    "rejected_rows": 3,
+    "checks": {
+      "row_reconciliation": true,
+      "grain_completeness": true,
+      "lead_grain_completeness": true,
+      "day_bounds": true,
+      "lead_bounds": true,
+      "lead_reference_integrity": true,
+      "opening_lot_integrity": true,
+      "valid_product_master": true
+    },
+    "rejection_reasons": {
+      "duplicate_key": 1,
+      "invalid_quantity": 1,
+      "unknown_sku": 1
+    }
+  },
+  "mass_balance_violations": 0,
+  "primary_policy_metrics": [
+    {
+      "seed": 2027,
+      "policy": "adaptive_fefo",
+      "demand_units": 186764,
+      "immediate_units": 171019,
+      "expired_units": 1286,
+      "delayed_units": 15745,
+      "avg_onhand": 37.18695136417556,
+      "expiry_cost_brl": 278184.62,
+      "holding_cost_brl": 125246.62,
+      "delay_cost_proxy_brl": 47235.0,
+      "setup_cost_brl": 204480.0,
+      "fill_rate": 0.9156957443618684,
+      "cost_proxy_brl": 655146.24
+    },
+    {
+      "seed": 2027,
+      "policy": "fixed_rop",
+      "demand_units": 186764,
+      "immediate_units": 176327,
+      "expired_units": 1280,
+      "delayed_units": 10437,
+      "avg_onhand": 36.420561486753655,
+      "expiry_cost_brl": 277010.66,
+      "holding_cost_brl": 125320.05,
+      "delay_cost_proxy_brl": 31311.0,
+      "setup_cost_brl": 215910.0,
+      "fill_rate": 0.9441166391809985,
+      "cost_proxy_brl": 649551.71
+    }
+  ],
+  "paired_differences": {
+    "fill_rate": {
+      "mean_delta": -0.03382228383242908,
+      "ci_low": -0.03705450239891894,
+      "ci_high": -0.03059609772341948,
+      "pairs": 8
+    },
+    "cost_proxy_brl": {
+      "mean_delta": 14958.763749999984,
+      "ci_low": 11159.165000000008,
+      "ci_high": 18355.959999999977,
+      "pairs": 8
+    },
+    "expiry_cost_brl": {
+      "mean_delta": 1892.3399999999965,
+      "ci_low": -432.3287500000076,
+      "ci_high": 4861.4800000000105,
+      "pairs": 8
+    },
+    "holding_cost_brl": {
+      "mean_delta": 946.4237500000072,
+      "ci_low": -412.4287499999973,
+      "ci_high": 2719.4245937500127,
+      "pairs": 8
+    },
+    "avg_onhand": {
+      "mean_delta": 0.7990164096480816,
+      "ci_low": 0.4160669360419142,
+      "ci_high": 1.2080056346381958,
+      "pairs": 8
+    }
+  },
+  "risk_validation_primary": [
+    {
+      "seed": 2027,
+      "policy": "adaptive_fefo",
+      "score": "coverage_gap",
+      "average_precision": 0.22698341740146666,
+      "roc_auc": 0.5372998877549687,
+      "top_decile_precision": 0.2847772229302374,
+      "top_decile_recall": 0.1563358485632158,
+      "prevalence": 0.1821573398215734,
+      "observations": 49320
+    },
+    {
+      "seed": 2027,
+      "policy": "adaptive_fefo",
+      "score": "backlog_baseline",
+      "average_precision": 0.3971409393523376,
+      "roc_auc": 0.6561439382804213,
+      "top_decile_precision": 0.633563155049983,
+      "top_decile_recall": 0.34781093952654896,
+      "prevalence": 0.1821573398215734,
+      "observations": 49320
+    },
+    {
+      "seed": 2027,
+      "policy": "adaptive_fefo",
+      "score": "inverse_stock_days_baseline",
+      "average_precision": 0.7130506496450971,
+      "roc_auc": 0.9286790644141306,
+      "top_decile_precision": 0.8013990267639902,
+      "top_decile_recall": 0.43994879786286734,
+      "prevalence": 0.1821573398215734,
+      "observations": 49320
+    },
+    {
+      "seed": 2027,
+      "policy": "fixed_rop",
+      "score": "coverage_gap",
+      "average_precision": 0.2802785367278441,
+      "roc_auc": 0.6249801190678557,
+      "top_decile_precision": 0.37768475972448334,
+      "top_decile_recall": 0.3078911132167193,
+      "prevalence": 0.12266828872668288,
+      "observations": 49320
+    },
+    {
+      "seed": 2027,
+      "policy": "fixed_rop",
+      "score": "backlog_baseline",
+      "average_precision": 0.34063099167197186,
+      "roc_auc": 0.6464431199827338,
+      "top_decile_precision": 0.41961611004889404,
+      "top_decile_recall": 0.3420738272332472,
+      "prevalence": 0.12266828872668288,
+      "observations": 49320
+    },
+    {
+      "seed": 2027,
+      "policy": "fixed_rop",
+      "score": "inverse_stock_days_baseline",
+      "average_precision": 0.6634838628446221,
+      "roc_auc": 0.9351324968915153,
+      "top_decile_precision": 0.6926872127602055,
+      "top_decile_recall": 0.5646831955922865,
+      "prevalence": 0.12266828872668288,
+      "observations": 49320
+    }
+  ],
+  "scenario_means": {
+    "adaptive_fefo": {
+      "demand_units": 213111.25,
+      "immediate_units": 194315.625,
+      "expired_units": 1451.75,
+      "delayed_units": 18795.625,
+      "avg_onhand": 41.7826685448794,
+      "expiry_cost_brl": 315721.8675,
+      "holding_cost_brl": 137580.06125,
+      "delay_cost_proxy_brl": 56386.875,
+      "setup_cost_brl": 206287.5,
+      "fill_rate": 0.9118531437502664,
+      "cost_proxy_brl": 715976.30375
+    },
+    "fixed_rop": {
+      "demand_units": 213111.25,
+      "immediate_units": 201559.375,
+      "expired_units": 1443.75,
+      "delayed_units": 11551.875,
+      "avg_onhand": 40.98365213523132,
+      "expiry_cost_brl": 313829.52749999997,
+      "holding_cost_brl": 136633.63749999998,
+      "delay_cost_proxy_brl": 34655.625,
+      "setup_cost_brl": 215898.75,
+      "fill_rate": 0.9456754275826954,
+      "cost_proxy_brl": 701017.54
+    }
+  }
+}

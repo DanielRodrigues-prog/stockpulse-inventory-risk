@@ -1,0 +1,25 @@
+name: Test the data pipeline
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: python -m stockpulse --skus 6 --sites 2 --days 63 --training-days 28 --replications 2 --out outputs/ci
+      - run: node tests/check_dashboard.mjs outputs/ci/dashboard.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stockpulse-ci-demo
+          path: |
+            outputs/ci/dashboard.html
+            outputs/ci/dashboard_preview.png
+            outputs/ci/summary.json

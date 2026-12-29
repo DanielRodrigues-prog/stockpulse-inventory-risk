@@ -1,2 +1,153 @@
-# stockpulse-inventory-risk
-End-to-end inventory risk analytics: synthetic demand, SQL data quality, FEFO policy simulation, experiment design and an interactive BI dashboard.
+# StockPulse | Inventory Risk Analytics
+
+**An end-to-end industrial data pipeline and policy evaluation lab.** The goal is to answer a practical question: how can a materials team protect availability without carrying inventory that expires before use?
+
+StockPulse generates a reproducible inventory environment, validates incoming demand, stores business-ready SQL marts, simulates competing reorder policies, evaluates whether a risk score identifies future delays, and delivers an offline interactive control room. It is deliberately independent from any employer, production system or proprietary data.
+
+![StockPulse dashboard preview](example/dashboard_preview.png)
+
+**[Offline dashboard](example/dashboard.html)** · **[Data dictionary](docs/data_dictionary.md)** · **[Evaluation protocol](docs/methodology.md)** · **[Interview walkthrough (PT-BR)](docs/portfolio_walkthrough.md)**
+
+> Portfolio/learning project developed with AI coding assistance. All suppliers, sites, item demand, unit costs and inventory balances are synthetic. Monetary figures are model outputs, not savings realized by any company.
+
+## 1 / What it demonstrates
+
+- **Data engineering:** deterministic CSV source data, keyed staging ingestion, SQL-based deduplication, explicit quarantine, completeness/reference checks, reproducible SQLite warehouse.
+- **Operations analytics:** first-expiry-first-out allocation, opening-lot and receipt lifecycle, stock and backlog reconciliations, review-cycle ordering, stochastic demand and supplier lead time.
+- **Experimentation:** chronological calibration window, common random inputs for paired policy comparisons, 8 replicated scenarios, uncertainty estimates at scenario level instead of treating daily rows as independent.
+- **Risk analytics:** causal coverage-gap score assessed against two simple ranking baselines using seven-day forward delay labels and tie-aware ranking metrics.
+- **BI:** documented SQL marts, CSV exports for Power BI/Tableau, a self-contained HTML report with site/family filters, risk queue, and scenario-level confidence intervals.
+- **Engineering:** runnable CLI, focused unit and integration tests, deterministic smoke workflow in GitHub Actions.
+
+## 2 / Architecture
+
+```mermaid
+flowchart LR
+    A[Synthetic source data<br/>products · sites · lots · demand · lead time] --> B[CSV staging]
+    B --> C[SQLite raw tables]
+    C --> D{SQL data quality gate}
+    D -->|invalid or duplicate| Q[Rejected demand<br/>reason + source row]
+    D -->|valid| E[Curated input tables]
+    E --> F[Historical calibration: day 0–83]
+    E --> G[FEFO policy simulator: day 84–364]
+    F --> G
+    G --> H[Inventory and backlog mass balance]
+    H --> I[SQL daily, risk and policy marts]
+    G --> J[8 paired scenario comparison<br/>7-day risk ranking evaluation]
+    I --> K[CSV exports + offline control room]
+    J --> K
+```
+
+The warehouse is a local relational lab, not a cloud deployment. A production adaptation could replace SQLite staging with Delta or a managed SQL warehouse and orchestrate ingestion with Airflow/Data Factory. Those services are not implemented here.
+
+## 3 / Reproduce
+
+Python 3.10+ (tested with Python 3.12). No API keys, external account, live data feed or server required.
+
+```bash
+python -m venv .venv
+# macOS/Linux
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m stockpulse --out outputs/full
+# Optional: run the local JavaScript report contract test (Node.js)
+node tests/check_dashboard.mjs outputs/full/dashboard.html
+```
+
+A quick smoke run:
+
+```bash
+python -m stockpulse --skus 6 --sites 2 --days 63 --training-days 28 --replications 2 --out outputs/smoke
+```
+
+Open `outputs/full/dashboard.html` directly in a browser. A previously generated example is also committed in `example/`; download/open the HTML or use a local static server:
+
+```bash
+python -m http.server 8000 --directory example
+# http://localhost:8000/dashboard.html
+```
+
+The default run deterministically generates 60 SKUs × 3 centers × 365 days, with 84 calibration days and 281 evaluation days. The database and generated outputs are ignored by git; the compact demo and its measured results are included.
+
+## 4 / Key findings from the default run
+
+| Metric (primary seed 2027) | Fixed reorder | Expiry-aware challenger |
+|---|---:|---:|
+| Immediate unit fill rate | 94.41% | 91.57% |
+| New units delayed | 10,437 | 15,745 |
+| Expired units | 1,280 | 1,286 |
+| Expiry cost (synthetic BRL) | 277,010.66 | 278,184.62 |
+| Decision cost proxy (synthetic BRL) | 649,551.71 | 655,146.24 |
+| Demand units, both policies | 186,764 | 186,764 |
+
+**Data checks:** 65,703 raw demand records, 65,700 accepted, 3 quarantined (negative quantity, unknown SKU and duplicate key). All 8 automated quality checks passed. The 101,160 policy/SKU/site/day records reconcile with zero inventory or backlog mass-balance violations.
+
+Across eight independent synthetic seeds, mean fill was **94.57%** (fixed) versus **91.19%** (challenger). Mean paired difference in service was **−3.38 percentage points** (95% scenario-bootstrap interval −3.71 to −3.06 pp). Mean paired decision cost proxy increased **BRL 14,959** (interval BRL 11,159–18,356).
+
+**Decision: do not deploy the challenger as implemented.** The fixed policy was better in this experiment. Short-window adaptation can react to noise and increase delay; discounting quantities approaching expiry did not materially reduce cost. A real improvement would require refining the forecast and jointly calibrating service and waste objectives, then testing that change on fresh, held-out scenarios. This is an experimental result, not a generalized claim about inventory policy.
+
+### Forward-looking risk ranking
+
+For the fixed policy in the primary seed, 49,320 SKU/site/day snapshots have a complete seven-day forward label and 12.27% contain a future delay event. The simple inverse-stock-days baseline was the strongest observed ranking:
+
+| Score | Average precision | ROC-AUC | Precision at top 10% |
+|---|---:|---:|---:|
+| Inverse stock days | 0.663 | 0.935 | 0.693 |
+| Current backlog | 0.341 | 0.646 | 0.420 |
+| Coverage gap | 0.280 | 0.625 | 0.378 |
+
+The dashboard therefore defaults to reviewing low stock days under the fixed policy, while retaining the alternative coverage gap to inspect its failure modes. These are descriptive results from synthetic data; the next experiment must validate the selected ranking on unseen data before deployment.
+
+The zero-leakage test changes future demand and lead-time realizations after a cutoff and verifies that all earlier outputs remain unchanged.
+
+## 5 / SQL and BI handoff
+
+The primary scenario is saved in `outputs/full/warehouse.sqlite`. SQL files are intentionally versioned in `stockpulse/sql/`.
+
+Example: compare family-level fill and waste without averaging percent values at incompatible grains.
+
+```sql
+SELECT policy, family,
+       ROUND(100.0 * SUM(immediate_units) /
+             NULLIF(SUM(demand_units), 0), 2) AS fill_pct,
+       ROUND(SUM(expiry_cost_brl), 2) AS expiry_loss_brl
+FROM mart_daily
+GROUP BY policy, family
+ORDER BY family, policy;
+```
+
+Open `bi_exports/mart_daily.csv` in Power BI or Tableau. The chart must compute a ratio of aggregate immediate units to aggregate demand, not a simple average of daily fill rates. `mart_risk_snapshot.csv` contains last-day risk by policy/SKU/site; `mart_policy.csv` contains whole-scenario measures. See [data dictionary](docs/data_dictionary.md).
+
+## 6 / Repository guide
+
+```
+stockpulse/
+  config.py          Reproducible scenario assumptions
+  generate.py        Synthetic source-event generator
+  pipeline.py        SQLite load + quality gates
+  simulate.py        FEFO and causal ordering policies
+  risk.py            Forward risk-validation protocol
+  report.py          Offline HTML and matplotlib preview
+  __main__.py        Pipeline CLI
+  sql/               Curated ingestion and business marts
+tests/               Unit and end-to-end verification
+docs/                Data contracts, experiment details and walkthrough
+example/             Reproducible default-run report and metrics
+.github/workflows/   Automated pipeline checks
+```
+
+## 7 / Constraints and next steps
+
+- Demand, supplier reliability, stock costs, cost proxies and opening stock are synthetic assumptions; the scenario design is not calibrated to real manufacturing data.
+- Purchase order lead times are simulated with common random potential draws and become known only after ordering. No partial receipts, cancellations, return flows, substitutions, inter-site transfers or supplier capacity constraints are modeled.
+- The decision cost is the sum of expiry waste, daily holding cost, delayed-unit penalty and order setup cost. It excludes future purchase liabilities, expedited freight, contractual penalties and stockout duration.
+- The paired bootstrap has only eight scenarios. The interval quantifies this simulation's scenario variation; it is not a population estimate for factories.
+- Scores are rankings, not calibrated risk probabilities. Future seven-day labels overlap in time and should not be treated as independent rows.
+- A genuine next version would calibrate priors with approved real historical data, tune candidate policies on separate scenarios, validate on new seeds, add supplier constraints, and test controlled rollout with business-approved KPIs.
+
+---
+
+**Resumo em português:** laboratório de engenharia de dados e inteligência de estoque industrial. Gera dados sintéticos, constrói uma camada SQL auditável, simula a regra FEFO e compara políticas de reposição com testes reproduzíveis. O resultado negativo da política candidata é mantido deliberadamente: o valor do projeto está em medir, explicar e evitar uma decisão ruim, não em inventar uma economia.
