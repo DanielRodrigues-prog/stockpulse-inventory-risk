@@ -54,10 +54,10 @@ header{display:flex;justify-content:space-between;gap:20px;align-items:flex-star
 .badge{background:#0e403a;color:#75f4ca;border:1px solid #1d6257;border-radius:20px;padding:6px 14px;white-space:nowrap;font-size:11px;font-weight:700}
 .filters{display:flex;gap:15px;align-items:center;margin:22px 0;flex-wrap:wrap;color:var(--muted)}
 select{background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font:inherit}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}
 .card small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
-.metric{font-size:28px;font-weight:800;margin:8px 0;letter-spacing:-1px}.compare{color:var(--muted);font-size:12px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.panel{min-width:0}
+.metric{overflow-wrap:anywhere;font-size:28px;font-weight:800;margin:8px 0;letter-spacing:-1px}.compare{color:var(--muted);font-size:12px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}.panel{min-width:0}
 .legend{color:var(--muted);font-size:11px;display:flex;gap:15px}.line{width:16px;height:3px;background:#93a4bb;display:inline-block;vertical-align:middle;margin-right:5px}.line.adaptive{background:#32dfa9}
 svg{width:100%;height:auto;display:block;overflow:visible;margin-top:8px}
 .tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}td,th{text-align:left;padding:11px;border-bottom:1px solid var(--border)}
@@ -65,7 +65,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}td.num{text-align:
 .risk{display:inline-block;padding:3px 8px;background:#273d50;border-radius:6px}.risk.high{background:#50352c;color:#ffc3aa}
 .note{padding:17px 0;color:var(--muted);font-size:12px}
 .foot{border-top:1px solid var(--border);margin-top:24px;padding-top:20px;display:flex;gap:10px;justify-content:space-between;color:var(--muted)}
-@media(max-width:780px){main{padding:20px 12px}.cards{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}h1{font-size:25px}header{flex-wrap:wrap}.metric{font-size:22px}}
+@media(max-width:780px){main{padding:20px 12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}h1{font-size:25px}header{flex-wrap:wrap}.metric{font-size:22px}}
 </style></head><body><main>
 <header><div><div class="kicker">STOCKPULSE / DECISION INTELLIGENCE</div><h1>Industrial inventory control room</h1><p>FEFO allocation, shelf-life exposure and inventory policy evaluation.</p></div><div class="badge">SYNTHETIC DATA · OFFLINE DEMO</div></header>
 <div class="filters"><strong>PRIMARY SCENARIO</strong><label>Site <select id="site"><option value="">All sites</option></select></label><label>Product family <select id="family"><option value="">All families</option></select></label><span id="scope"></span></div>
@@ -76,7 +76,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}td.num{text-align:
 <section class="panel"><h2>Decision cost proxy, cumulative</h2><div class="legend"><span><i class="line"></i> Fixed reorder</span><span><i class="line adaptive"></i> Expiry-aware</span></div><div id="cost"></div></section>
 <section class="panel"><h2>Backlog, end of week</h2><div class="legend"><span><i class="line"></i> Fixed reorder</span><span><i class="line adaptive"></i> Expiry-aware</span></div><div id="backlog"></div></section></div>
 <section class="panel"><h2>Risk queue · last holdout day</h2><p>Default view: low stock days under the fixed policy. Compare rankings and examine the validation metrics below.</p><div class="filters"><label>Policy <select id="riskPolicy"><option value="fixed_rop">Fixed reorder</option><option value="adaptive_fefo">Expiry-aware</option></select></label><label>Rank by <select id="riskRank"><option value="stock_days">Lowest stock days</option><option value="coverage_risk">Highest coverage gap</option><option value="aging_value_brl">Highest aging value</option></select></label></div><div class="tablewrap"><table><thead><tr><th>SKU</th><th>Site</th><th>Family</th><th>On hand</th><th>Backlog</th><th>14d aging</th><th>Orders</th><th>Stock days</th><th>Gap ratio</th></tr></thead><tbody id="risk"></tbody></table></div></section>
-<div class="charts"><section class="panel"><h2>Replicated evaluation</h2><p>Paired scenario differences (expiry-aware minus fixed). 95% scenario-bootstrap intervals; illustrative simulation, not causal proof.</p><table><thead><tr><th>Metric</th><th>Mean difference</th><th>95% interval</th></tr></thead><tbody id="uncertainty"></tbody></table></section>
+<div class="charts"><section class="panel"><h2>Replicated evaluation</h2><p>Paired scenario differences (expiry-aware minus fixed). 95% scenario-bootstrap intervals; illustrative simulation, not causal proof.</p><div class="tablewrap"><table><thead><tr><th>Metric</th><th>Mean difference</th><th>95% interval</th></tr></thead><tbody id="uncertainty"></tbody></table></div></section>
 <section class="panel"><h2>Pipeline audit</h2><div id="audit"></div><p class="note">Demand ingestion is append-only with a stable source row. Invalid events are rejected, not silently repaired. Both policies share identical inputs and potential lead-time draws.</p></section></div>
 <section class="panel"><h2>Forward-looking risk validation · fixed policy</h2><p>Targets: any newly delayed unit over the following seven days. Scores use only the current information; they are not calibrated probabilities.</p><div class="tablewrap"><table><thead><tr><th>Ranking method</th><th>Average precision</th><th>ROC-AUC</th><th>Precision in top decile</th><th>Event prevalence</th></tr></thead><tbody id="validation"></tbody></table></div></section><div class="foot"><span>StockPulse · public portfolio simulation · no employer data</span><span id="seed"></span></div>
 </main><script>
