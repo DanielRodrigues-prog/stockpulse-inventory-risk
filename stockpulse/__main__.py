@@ -12,7 +12,10 @@ from .report import build_report,chart_image
 from .risk import validate_risk
 
 
-def run(config:Config,out:Path):
+def run(config:Config,out:Path,*,progress=None):
+    def notify(stage, completed=0):
+        if progress is not None:
+            progress(stage, completed, config.replications)
     if out.exists() and any(out.iterdir()):
         raise ValueError("Choose a new empty output directory; no existing data is overwritten.")
     out.mkdir(parents=True,exist_ok=True)
@@ -21,8 +24,10 @@ def run(config:Config,out:Path):
     metrics=[]
     risk_metrics=[]
     try:
+        notify('Generating and validating synthetic inputs')
         generate(config,config.seed,out/'raw')
         quality=ingest(load_source_csv(out/'raw'),conn,config)
+        notify('Simulating the primary policy pair')
         primary=run_simulation(load_inputs(conn),config,config.seed)
         primary.to_sql('inventory_daily',conn,index=False,if_exists='replace',chunksize=3000)
         conn.execute('CREATE UNIQUE INDEX inventory_grain ON inventory_daily(policy,sku,site_id,day)')
@@ -34,7 +39,9 @@ def run(config:Config,out:Path):
         metrics.append(summarize(primary))
         risk_metrics.append(validate_risk(primary))
         print(f'Primary scenario: {quality["accepted_rows"]:,} clean demand events, {len(primary):,} daily policy records',flush=True)
+        notify('Primary scenario complete',1)
         for i in range(1,config.replications):
+            notify(f'Simulating paired scenario {i+1}/{config.replications}',i)
             seed=config.seed+i
             with sqlite3.connect(':memory:') as scenario:
                 ingest(generate(config,seed),scenario,config)
@@ -44,6 +51,8 @@ def run(config:Config,out:Path):
                 metrics.append(summarize(simulation))
                 risk_metrics.append(validate_risk(simulation))
             print(f'Completed paired scenario {i+1}/{config.replications}',flush=True)
+            notify(f'Paired scenario {i+1}/{config.replications} complete',i+1)
+        notify('Writing checked decision evidence',config.replications)
         merged=pd.concat(metrics,ignore_index=True)
         merged.to_sql('scenario_metrics',conn,index=False,if_exists='replace')
         merged.to_csv(out/'scenario_metrics.csv',index=False)

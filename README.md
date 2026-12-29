@@ -70,6 +70,25 @@ python -m http.server 8000 --directory example
 # http://localhost:8000/dashboard.html
 ```
 
+### Local Scenario Studio (SP-05)
+
+A local browser interface lets you run the same checked synthetic pipeline without editing Python or memorizing command-line parameters:
+
+```bash
+python -m stockpulse.studio
+# Open the printed URL: http://127.0.0.1:8765/
+```
+
+Choose a quick smoke, planning or full portfolio preset, then customize the seed, SKU/site count, total/calibration days and paired scenario count. Select **Run synthetic scenario** to start; the progress indicator tracks completed pairs and artifact creation. The verified dashboard link only appears after data quality, mass balance and saved-artifact checks pass. The most recent verified result in this session stays available after a failed run.
+
+The studio runs entirely on your machine through IPv4 loopback (not LAN or internet). It uses no credentials, uploads, paid services, remote compute or external web assets. Inputs are bounded server-side before any output mutation: 1–60 SKUs, 1–3 sites, 36–365 days, 28+ calibration days, at least eight holdout days, 2–8 paired replications, and a seed from 0 to 2,147,483,647. The cap is 525,600 synthetic SKU-site-day inputs across pairs. The full preset can take several minutes. One simulation worker runs at a time. At most 16 concurrent HTTP request workers are accepted; requests are capped at 2 KiB. Browser write requests require the exact loopback origin and session CSRF token; this is not a multiuser account-based authorization service.
+
+Every accepted run creates a new unique folder under `outputs/studio/` (or `--output-root <directory>`); earlier output files are never reused. A completed folder includes `studio_receipt.json`, which records the checked outcome and SHA-256 digests of the dashboard and summary. Failed or interrupted runs leave diagnostics/partial files in their unique folder, **without a successful studio receipt**. Previous completed folders remain available directly on disk after restarting the studio. Only a successful run from the current session can be opened through the local dashboard route, and a changed dashboard, summary or receipt is refused. Release requires the exact data-quality checklist, matching config, row counts and zero mass-balance violations. Artifact reads are capped at 8 MiB for dashboards and 2 MiB for evidence, and links/special files are refused.
+
+Press Ctrl+C to stop the server; a running simulation is allowed to finish safely. Use `python -m stockpulse.studio --port 0` if the default loopback port is occupied (the chosen URL is printed).
+
+QA: `python -m unittest discover -s tests -p test_studio*.py -v` verifies local HTTP routes, request/parameter guards, real synthetic smoke execution, preservation of prior successful artifacts, and refusal to serve failed/pending/modified dashboards. With Playwright's Chromium installed, `node tests/studio_browser_e2e.cjs` exercises the actual UI through the CLI.
+
 The default run deterministically generates 60 SKUs × 3 centers × 365 days, with 84 calibration days and 281 evaluation days. The database and generated outputs are ignored by git; the compact demo and its measured results are included.
 
 ## 4 / Key findings from the default run
@@ -158,6 +177,9 @@ example/             Reproducible default-run report and metrics
 - [Portfolio product strategy](docs/product_suite_strategy.md)
 - [Release handoff and QA gates](docs/product_release_gate.md)
 - [Independent QA findings and evidence](docs/qa_release_report.md)
+- [Independent QA follow-up on local workflows](docs/qa_release_followup.md)
 - [Release manager risk register and go/no-go gates](docs/release_management.md)
+- [v0.3 release manager checkpoint](docs/release_manager_v03.md)
+- [PO acceptance for local Scenario Studio](docs/p1_acceptance_note.md)
 
 These documents distinguish shipped capabilities from proposed backlog; the product-ready decision depends on verified acceptance and deployment evidence.
