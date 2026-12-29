@@ -29,14 +29,17 @@ def validate_risk(frame, horizon=7):
     """Predict whether any new units will be delayed over next seven days.
     Existing backlog at t is allowed as a causal baseline; delayed units at t are excluded from the label.
     """
-    data=frame.sort_values(['policy','sku','site_id','day']).copy()
-    group=data.groupby(['policy','sku','site_id'],sort=False)
+    if type(horizon) is not int or horizon < 1:
+        raise ValueError('horizon must be a positive whole number of days')
+    data=frame.sort_values(['seed','policy','sku','site_id','day']).copy()
+    group=data.groupby(['seed','policy','sku','site_id'],sort=False)
     data['future_delay']=group.delayed_units.transform(lambda s:s.shift(-1).iloc[::-1].rolling(horizon,min_periods=horizon).sum().iloc[::-1])
     eligible=data.dropna(subset=['future_delay']).copy()
     eligible['future_risk']=(eligible.future_delay>0).astype(int)
     # Scores are deterministic, not trained or threshold-tuned on the holdout.
     outputs=[]
-    for (seed,policy),g in eligible.groupby(['seed','policy']):
+    for seed,policy in data[['seed','policy']].drop_duplicates().itertuples(index=False,name=None):
+        g=eligible[(eligible.seed==seed)&(eligible.policy==policy)]
         candidates={'coverage_gap':g.coverage_risk,'backlog_baseline':g.closing_backlog,
                     'inverse_stock_days_baseline':-g.closing_onhand/np.maximum(.1,g.rolling_daily_demand)}
         for name,s in candidates.items():

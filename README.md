@@ -63,7 +63,7 @@ A quick smoke run:
 python -m stockpulse --skus 6 --sites 2 --days 63 --training-days 28 --replications 2 --out outputs/smoke
 ```
 
-Open `outputs/full/dashboard.html` directly in a browser. A previously generated example is also committed in `example/`; download/open the HTML or use a local static server:
+Choose a fresh, empty output directory for every run; existing artifacts are never overwritten. Open `outputs/full/dashboard.html` directly in a browser. A previously generated example is also committed in `example/`; download/open the HTML or use a local static server:
 
 ```bash
 python -m http.server 8000 --directory example
@@ -151,3 +151,12 @@ example/             Reproducible default-run report and metrics
 ---
 
 **Resumo em português:** laboratório de engenharia de dados e inteligência de estoque industrial. Gera dados sintéticos, constrói uma camada SQL auditável, simula a regra FEFO e compara políticas de reposição com testes reproduzíveis. O resultado negativo da política candidata é mantido deliberadamente: o valor do projeto está em medir, explicar e evitar uma decisão ruim, não em inventar uma economia.
+
+## Product management & release quality
+
+- [Product requirements and acceptance criteria](docs/product_requirements.md)
+- [Portfolio product strategy](docs/product_suite_strategy.md)
+- [Release handoff and QA gates](docs/product_release_gate.md)
+- [Independent QA findings and evidence](docs/qa_release_report.md)
+
+These documents distinguish shipped capabilities from proposed backlog; the product-ready decision depends on verified acceptance and deployment evidence.

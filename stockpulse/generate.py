@@ -55,6 +55,8 @@ def generate(config: Config, seed: int, dest: Path | None = None):
     unknown=valid.iloc[[2]].copy(); unknown['record_id']='BAD-UNKNOWN-SKU'; unknown['sku']='UNKNOWN'
     frames['demand']=pd.concat([valid,anomaly,dupe,unknown],ignore_index=True)
     if dest:
+        if dest.exists() and any(dest.iterdir()):
+            raise ValueError('Choose a new empty source directory; no existing CSV is overwritten.')
         dest.mkdir(parents=True,exist_ok=True)
-        for name, frame in frames.items(): frame.to_csv(dest/f'{name}.csv', index=False)
+        for name, frame in frames.items(): frame.to_csv(dest/f'{name}.csv', index=False,mode='x')
     return frames

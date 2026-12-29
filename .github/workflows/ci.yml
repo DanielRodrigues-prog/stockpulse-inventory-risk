@@ -19,6 +19,7 @@ jobs:
         with:
           node-version: "22"
       - run: node tests/check_dashboard.mjs outputs/ci/dashboard.html
+      - run: node tests/check_dashboard_security.mjs outputs/ci/dashboard.html
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser_e2e.cjs

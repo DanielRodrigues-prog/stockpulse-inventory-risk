@@ -6,28 +6,31 @@ from pathlib import Path
 import pandas as pd
 from .config import Config
 from .generate import generate
-from .pipeline import ingest,load_inputs,SQL_DIR
+from .pipeline import ingest,load_inputs,load_source_csv,SQL_DIR
 from .simulate import run_simulation,summarize,paired_ci
 from .report import build_report,chart_image
 from .risk import validate_risk
 
 
 def run(config:Config,out:Path):
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("Choose a new empty output directory; no existing data is overwritten.")
     out.mkdir(parents=True,exist_ok=True)
     db=out/'warehouse.sqlite'
-    if db.exists(): db.unlink()
     conn=sqlite3.connect(db)
     metrics=[]
     risk_metrics=[]
     try:
-        frames=generate(config,config.seed,out/'raw')
-        quality=ingest(frames,conn,config)
+        generate(config,config.seed,out/'raw')
+        quality=ingest(load_source_csv(out/'raw'),conn,config)
         primary=run_simulation(load_inputs(conn),config,config.seed)
         primary.to_sql('inventory_daily',conn,index=False,if_exists='replace',chunksize=3000)
         conn.execute('CREATE UNIQUE INDEX inventory_grain ON inventory_daily(policy,sku,site_id,day)')
         conn.executescript((SQL_DIR/'marts.sql').read_text())
         violations=conn.execute('SELECT COUNT(*) FROM audit_mass_balance').fetchone()[0]
         if violations: raise RuntimeError(f'Mass balance violations: {violations}')
+        if primary.demand_units.sum()==0:
+            raise ValueError('No observed demand in holdout; choose a longer or larger synthetic scenario.')
         metrics.append(summarize(primary))
         risk_metrics.append(validate_risk(primary))
         print(f'Primary scenario: {quality["accepted_rows"]:,} clean demand events, {len(primary):,} daily policy records',flush=True)
@@ -36,6 +39,8 @@ def run(config:Config,out:Path):
             with sqlite3.connect(':memory:') as scenario:
                 ingest(generate(config,seed),scenario,config)
                 simulation=run_simulation(load_inputs(scenario),config,seed)
+                if simulation.demand_units.sum()==0:
+                    raise ValueError(f'No observed demand in scenario seed {seed}; choose a longer or larger scenario.')
                 metrics.append(summarize(simulation))
                 risk_metrics.append(validate_risk(simulation))
             print(f'Completed paired scenario {i+1}/{config.replications}',flush=True)

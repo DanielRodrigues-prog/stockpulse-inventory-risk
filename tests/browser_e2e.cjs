@@ -14,7 +14,7 @@ async function run(){
   page.on('request', r => { if (/^https?:/.test(r.url())) external.push(r.url()); });
   await page.goto(pathToFileURL(resolve(filename)).href);
   assert.equal(await page.locator('h1').count(),1);
-   assert.match(await get(page,'cards').innerText(),/Immediate fill/);
+   assert.match(await get(page,'cards').innerText(),/Immediate fill/i);
    assert.ok(await get(page,'service').locator('polyline').count()>0);
    const before=await get(page,'cards').innerText();
    const options=await get(page,'site').locator('option').evaluateAll(x=>x.map(a=>a.value));
@@ -26,6 +26,7 @@ async function run(){
    await get(page,'riskPolicy').selectOption('adaptive_fefo');
    await get(page,'riskRank').selectOption('coverage_risk');
    assert.match(await get(page,'risk').innerText(),/PT-/);
+   assert.match(await get(page,'riskScope').innerText(),/of .*matches/);
    await get(page,'site').selectOption('');
    assert.equal(await get(page,'cards').innerText(),before);
    assert.match(await get(page,'validation').innerText(),/Inverse stock days/);
