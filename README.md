@@ -6,7 +6,7 @@ StockPulse generates a reproducible inventory environment, validates incoming de
 
 ![StockPulse dashboard preview](example/dashboard_preview.png)
 
-**[Offline dashboard](example/dashboard.html)** · **[Data dictionary](docs/data_dictionary.md)** · **[Evaluation protocol](docs/methodology.md)** · **[Interview walkthrough (PT-BR)](docs/portfolio_walkthrough.md)**
+**[Live Azure dashboard](https://eventline-portfolio-web-hbe7cahtdycvhuap.chilecentral-01.azurewebsites.net/stockpulse/)** · **[Offline dashboard](example/dashboard.html)** · **[Data dictionary](docs/data_dictionary.md)** · **[Evaluation protocol](docs/methodology.md)** · **[Interview walkthrough (PT-BR)](docs/portfolio_walkthrough.md)**
 
 > Portfolio/learning project developed with AI coding assistance. All suppliers, sites, item demand, unit costs and inventory balances are synthetic. Monetary figures are model outputs, not savings realized by any company.
 
@@ -38,7 +38,9 @@ flowchart LR
     J --> K
 ```
 
-The warehouse is a local relational lab, not a cloud deployment. A production adaptation could replace SQLite staging with Delta or a managed SQL warehouse and orchestrate ingestion with Airflow/Data Factory. Those services are not implemented here.
+The warehouse and FEFO simulation run locally. The generated static dashboard is deployed to Azure App Service Free F1 (shared portfolio host, Chile Central); Scenario Studio and the pipeline are not hosted or executed on Azure. The deployed HTML is pinned to the public source snapshot `3db9e350029bcf15ff2ba41be15cba237820f4ba`, SHA-256 `197068f9a0d4b251316377b258f95e64ef9fb35fdb389600bf391cf41a42f52d`. The site and site/family filters were tested after deployment on 2026-12-28 (BRT). No additional Azure resources were created for this static publication.
+
+ A production adaptation could replace SQLite staging with Delta or a managed SQL warehouse and orchestrate ingestion with Airflow/Data Factory. Those services are not implemented here.
 
 ## 3 / Reproduce
 
