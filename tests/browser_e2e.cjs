@@ -29,8 +29,18 @@ async function run(){
    assert.match(await get(page,'riskScope').innerText(),/of .*matches/);
    await get(page,'site').selectOption('');
    assert.equal(await get(page,'cards').innerText(),before);
+   await page.getByLabel('Site').focus();
+   assert.equal(await page.getByLabel('Site').evaluate(el=>el===document.activeElement),true);
+   await page.keyboard.press('ArrowDown');
+   assert.notEqual(await get(page,'site').inputValue(),'');
+   await get(page,'site').selectOption('');
+   await get(page,'site').evaluate(el=>{const o=document.createElement('option');o.value='__empty_test_scope__';o.textContent='Empty fixture';el.append(o)});
+   await get(page,'site').selectOption('__empty_test_scope__');
+   assert.match(await get(page,'cards').innerText(),/No matching records/i);
+   assert.match(await get(page,'risk').innerText(),/No risk records/i);
+   await get(page,'site').selectOption('');
    assert.match(await get(page,'validation').innerText(),/Inverse stock days/);
-  for (const width of [1440,768,390]) {
+  for (const width of [1440,768,390,360]) {
    await page.setViewportSize({width,height:844});
    const scroll=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    console.log(product,width,scroll);

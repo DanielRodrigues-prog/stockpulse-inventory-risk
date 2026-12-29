@@ -158,5 +158,6 @@ example/             Reproducible default-run report and metrics
 - [Portfolio product strategy](docs/product_suite_strategy.md)
 - [Release handoff and QA gates](docs/product_release_gate.md)
 - [Independent QA findings and evidence](docs/qa_release_report.md)
+- [Release manager risk register and go/no-go gates](docs/release_management.md)
 
 These documents distinguish shipped capabilities from proposed backlog; the product-ready decision depends on verified acceptance and deployment evidence.
