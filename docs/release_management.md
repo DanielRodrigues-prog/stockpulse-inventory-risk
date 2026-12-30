@@ -1,7 +1,7 @@
 # Release management — Eventline + StockPulse
 **Decision register · 28 Dec 2026 (BRT) · v0.2 candidate**
 
-This is a portfolio project governed by AI-assisted roles. It is not a staffed enterprise, commissioned product, production service or evidence of employer results. All report data are synthetic. Release approval is attached to a specific revision and evidence, not a role title or a green badge from an earlier commit.
+This is a portfolio project organized around simulated workflow roles. It is not a staffed enterprise, commissioned product, production service or evidence of employer results. All report data are synthetic. Release approval is attached to a specific revision and evidence, not a role title or a green badge from an earlier commit.
 
 ## Roles and decision rights
 
@@ -13,7 +13,7 @@ This is a portfolio project governed by AI-assisted roles. It is not a staffed e
 | Release Manager | Coordinates dependencies, risk, evidence and go/no-go | Release checklist, decision record, exact CI links; blocks releases lacking required evidence |
 | Project owner | Approves new scope, costs, credentials, account access, personal branding and external actions | Explicit approval where needed; no cloud charges are authorized by this register |
 
-The operating sequence is PO acceptance → implementation → independent QA → manager review → owner-gated distribution. Failed cases stay recorded; fixes require fresh results. Separate AI roles are not human sign-offs.
+The operating sequence is PO acceptance → implementation → independent QA → manager review → owner-gated distribution. Failed cases stay recorded; fixes require fresh results. Simulated workflow roles do not constitute human sign-offs.
 
 ## Latest evidence inspected
 

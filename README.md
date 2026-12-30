@@ -8,7 +8,7 @@ StockPulse generates a reproducible inventory environment, validates incoming de
 
 **[Live Azure dashboard](https://eventline-portfolio-web-hbe7cahtdycvhuap.chilecentral-01.azurewebsites.net/stockpulse/)** · **[Offline dashboard](example/dashboard.html)** · **[Data dictionary](docs/data_dictionary.md)** · **[Evaluation protocol](docs/methodology.md)** · **[Interview walkthrough (PT-BR)](docs/portfolio_walkthrough.md)**
 
-> Portfolio/learning project developed with AI coding assistance. All suppliers, sites, item demand, unit costs and inventory balances are synthetic. Monetary figures are model outputs, not savings realized by any company.
+> Portfolio project for inventory analytics and policy evaluation. All suppliers, sites, item demand, unit costs and inventory balances are synthetic. Monetary figures are model outputs, not savings realized by any company.
 
 ## 1 / What it demonstrates
 

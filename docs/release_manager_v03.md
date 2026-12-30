@@ -1,5 +1,5 @@
 # Release manager change record — v0.3 candidate
-**28 Dec 2026 · 22:01 BRT** · AI-assisted independent role; synthetic portfolio products, not production applications.
+**28 Dec 2026 · 22:01 BRT** · Simulated review role; synthetic portfolio products, not production applications.
 
 ## Baseline disposition
 
